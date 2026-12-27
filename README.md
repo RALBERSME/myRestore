@@ -2,8 +2,6 @@
 
 Ein Browser-Studio zum Aufbereiten beschädigter, vergilbter oder schwarz-weißer Fotografien. Alle Werkzeuge arbeiten offline ohne Server-Anbindung.
 
-🌐 **Live-Demo:** [ralbersme.github.io/myRestore](https://github.io)
-
 ## Funktionen
 
 - **Kratzer-Inpainting:** Knicke und Risse übermalen und automatisch aus umliegenden Bildpunkten rekonstruieren lassen.
