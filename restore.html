@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio – PhotoRestoreStudio Pro</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="index.html" class="brand">PhotoRestoreStudio Pro</a>
+        <div class="nav-links">
+          <a href="index.html">Start & Technik</a>
+          <a href="restore.html" class="active">Restaurierungs-Studio</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container wide">
+      <div class="controls-panel">
+        <div class="control-row">
+          <label for="photoUpload" class="btn primary">Altes Foto laden</label>
+          <input type="file" id="photoUpload" accept="image/*" hidden />
+
+          <button id="autoRestoreBtn" class="btn dark" disabled>
+            1-Klick Auto-Restaurierung
+          </button>
+
+          <div class="preset-group">
+            <select id="colorPresetSelect" disabled>
+              <option value="none">SW-Kolorierung: Aus</option>
+              <option value="portrait">SW-Preset: Porträt</option>
+              <option value="landscape">SW-Preset: Landschaft</option>
+              <option value="vintage">SW-Preset: Vintage-Film</option>
+            </select>
+          </div>
+
+          <button
+            id="cropBorderBtn"
+            class="btn outline"
+            disabled
+            title="Weiße/vergilbte Scan-Ränder entfernen"
+          >
+            Papierrand abschneiden
+          </button>
+
+          <button
+            id="undoRepairBtn"
+            class="btn outline"
+            disabled
+            title="Shortcut: Strg+Z"
+          >
+            Rückgängig
+          </button>
+
+          <button id="resetAllBtn" class="btn outline" disabled>Reset</button>
+
+          <div class="export-group">
+            <select id="exportFormat" disabled>
+              <option value="png">PNG</option>
+              <option value="jpeg">JPG</option>
+            </select>
+            <button id="downloadBtn" class="btn secondary" disabled>
+              Speichern
+            </button>
+          </div>
+        </div>
+
+        <div class="control-row second-row">
+          <div class="tool-group" role="group" aria-label="Werkzeuge">
+            <button id="modeCompareBtn" class="btn tool active" disabled>
+              Vergleichs-Slider
+            </button>
+            <button
+              id="modeHealBtn"
+              class="btn tool"
+              disabled
+              title="Kratzer & Risse übermalen"
+            >
+              Kratzer-Reparatur
+            </button>
+            <button
+              id="modeWandColorBtn"
+              class="btn tool"
+              disabled
+              title="Fläche mit 1 Klick einfärben"
+            >
+              Zauberstab-Farbe
+            </button>
+            <button
+              id="modeColorPaintBtn"
+              class="btn tool"
+              disabled
+              title="Manuell mit Pinsel einfärben"
+            >
+              Farb-Pinsel
+            </button>
+            <button
+              id="modeColorEraseBtn"
+              class="btn tool"
+              disabled
+              title="Aufgemalte Farbe entfernen"
+            >
+              Farb-Radierer
+            </button>
+          </div>
+
+          <div class="inline-slider">
+            <label for="zoomSlider">Zoom: <span id="zoomVal">100</span>%</label>
+            <input
+              type="range"
+              id="zoomSlider"
+              min="100"
+              max="300"
+              step="25"
+              value="100"
+              disabled
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="restore-layout">
+        <div class="stage-column">
+          <div class="stage-box drop-zone" id="dropZone">
+            <div class="compare-wrapper" id="compareWrapper" hidden>
+              <canvas id="restoredCanvas"></canvas>
+              <div class="original-clip" id="originalClip">
+                <canvas id="originalCanvas"></canvas>
+              </div>
+              <canvas id="paintInteractCanvas"></canvas>
+              <div class="split-line" id="splitLine">
+                <div class="split-handle">&harr;</div>
+              </div>
+            </div>
+
+            <div class="placeholder" id="placeholder">
+              <strong>Altes Foto hierher ziehen</strong>
+              <span>oder oben auf „Altes Foto laden“ klicken</span>
+            </div>
+          </div>
+
+          <div class="split-bar" id="splitBar" hidden>
+            <span>Original</span>
+            <input type="range" id="splitSlider" min="0" max="100" value="50" />
+            <span>Restauriert</span>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="panel-box">
+            <h3>Restaurierung & Ausrichtung</h3>
+
+            <div class="prop-slider">
+              <label
+                >Begradigen (Drehung):
+                <span id="straightenVal">0.0</span>°</label
+              >
+              <input
+                type="range"
+                id="straightenSlider"
+                min="-10"
+                max="10"
+                step="0.2"
+                value="0"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label>Staub- & Kratzerfilter: <span id="dustVal">0</span></label>
+              <input
+                type="range"
+                id="dustSlider"
+                min="0"
+                max="2"
+                step="1"
+                value="0"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label
+                >Entgilben (Gelbstich): <span id="deyellowVal">0</span>%</label
+              >
+              <input
+                type="range"
+                id="deyellowSlider"
+                min="0"
+                max="100"
+                value="0"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label>Kontrast: <span id="contrastVal">100</span>%</label>
+              <input
+                type="range"
+                id="contrastSlider"
+                min="70"
+                max="180"
+                value="100"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label>Helligkeit: <span id="brightVal">100</span>%</label>
+              <input
+                type="range"
+                id="brightSlider"
+                min="60"
+                max="150"
+                value="100"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label
+                >Details nachschärfen: <span id="sharpenVal">0</span>%</label
+              >
+              <input
+                type="range"
+                id="sharpenSlider"
+                min="0"
+                max="100"
+                value="0"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label
+                >Farb-Lebendigkeit: <span id="vibranceVal">100</span>%</label
+              >
+              <input
+                type="range"
+                id="vibranceSlider"
+                min="0"
+                max="200"
+                value="100"
+                disabled
+              />
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>Farbpalette & Pinsel</h3>
+
+            <div class="swatch-grid" id="swatchGrid">
+              <button
+                class="swatch active"
+                data-color="#e0a986"
+                title="Hautton Hell"
+                style="background: #e0a986"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#b97a57"
+                title="Hautton Mittel"
+                style="background: #b97a57"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#6fa8dc"
+                title="Himmel / Wasser"
+                style="background: #6fa8dc"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#5b8c5a"
+                title="Natur / Rasen"
+                style="background: #5b8c5a"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#c94a4a"
+                title="Rot (Lippen / Kleidung)"
+                style="background: #c94a4a"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#3d5a80"
+                title="Dunkelblau (Anzug / Jeans)"
+                style="background: #3d5a80"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#d4a359"
+                title="Gold / Blond / Holz"
+                style="background: #d4a359"
+              ></button>
+              <button
+                class="swatch"
+                data-color="#5c4033"
+                title="Braun (Haare / Leder)"
+                style="background: #5c4033"
+              ></button>
+            </div>
+
+            <div class="color-custom-row">
+              <label for="customColorPicker">Eigene Farbe:</label>
+              <input
+                type="color"
+                id="customColorPicker"
+                value="#e0a986"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label>Pinselgröße: <span id="brushSizeVal">25</span>px</label>
+              <input
+                type="range"
+                id="brushSizeSlider"
+                min="4"
+                max="100"
+                value="25"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label
+                >Zauberstab-Toleranz: <span id="wandTolVal">28</span></label
+              >
+              <input
+                type="range"
+                id="wandTolSlider"
+                min="5"
+                max="90"
+                value="28"
+                disabled
+              />
+            </div>
+
+            <div class="prop-slider">
+              <label
+                >Farb-Deckkraft: <span id="paintOpacityVal">65</span>%</label
+              >
+              <input
+                type="range"
+                id="paintOpacitySlider"
+                min="15"
+                max="100"
+                value="65"
+                disabled
+              />
+            </div>
+
+            <button
+              id="clearColorLayerBtn"
+              class="btn outline small full-width"
+              disabled
+            >
+              Aufgemalte Farben löschen
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText"
+          >Bereit. Lade ein altes Foto hoch, um mit der Restaurierung zu
+          beginnen.</span
+        >
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
